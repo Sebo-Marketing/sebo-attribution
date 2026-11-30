@@ -234,7 +234,7 @@
 		}
 		try {
 			var data = JSON.parse( decodeURIComponent( match[ 1 ] ) );
-			return data && typeof data === 'object' ? data : null;
+			return isPlain( data ) ? data : null;
 		} catch ( e ) {
 			return null;
 		}
@@ -260,6 +260,17 @@
 		} catch ( e ) {}
 	}
 
+	/**
+	 * A plain object, not an array. PHP's json_decode( ..., true ) turns an
+	 * empty "{}" into an array, and 1.1.0's refresh endpoint wrote it back as
+	 * "[]". A key set on an array is dropped by JSON.stringify, so a GCLID
+	 * arriving after that was silently lost. Cookies already in browsers can
+	 * still carry "[]".
+	 */
+	function isPlain( value ) {
+		return !! value && typeof value === 'object' && ! Array.isArray( value );
+	}
+
 	function record() {
 		var p = params();
 		var touch = currentTouch( p );
@@ -267,7 +278,15 @@
 		var changed = false;
 
 		data.v = 1;
-		data.ids = data.ids || {};
+		if ( ! isPlain( data.ids ) ) {
+			data.ids = {};
+		}
+		// A touch always has a channel; anything else is not a recorded touch.
+		[ 'first', 'last' ].forEach( function ( key ) {
+			if ( key in data && ! ( isPlain( data[ key ] ) && data[ key ].channel ) ) {
+				delete data[ key ];
+			}
+		} );
 
 		if ( touch ) {
 			if ( ! data.first ) {

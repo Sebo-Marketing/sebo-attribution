@@ -162,7 +162,9 @@ Sebo Plugins page in the hub offers for a first install.
 node tests/capture.test.js
 ```
 
-31 scenarios: channel classification, first and last touch across visit
-sequences, click-ID retention, consent gating, and length caps. The PHP side
-was verified against Gravity Forms 3.0.2 on WordPress 7.1 and PHP 8.3. Neither
+37 scenarios: channel classification, first and last touch across visit
+sequences, click-ID retention, cookies left by 1.1.0, consent gating, and
+length caps. The PHP side was verified against Gravity Forms 3.0.2 on
+WordPress 7.1 and PHP 8.3; 1.1.1's refresh fix end to end (first view, refresh,
+`?gclid=` view, form entry) on WordPress 7.1.5 and PHP 8.5. Neither
 `deploy-plugin.sh` nor the release zip includes `tests/`.

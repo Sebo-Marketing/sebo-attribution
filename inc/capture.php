@@ -71,6 +71,17 @@ function sebo_attr_rest_refresh(): WP_REST_Response {
 		return new WP_REST_Response( null, 204 );
 	}
 
+	// json_decode( ..., true ) turns "{}" into an empty array, which would go
+	// back out as "[]". 1.1.0 did that to every first-visit cookie, and
+	// capture.js then set click IDs on an array, which JSON.stringify drops.
+	// These keys are objects in the cookie, so an empty one stays "{}". A
+	// non-empty one is associative and already encodes as an object.
+	foreach ( array( 'ids', 'first', 'last' ) as $key ) {
+		if ( array_key_exists( $key, $data ) && array() === $data[ $key ] ) {
+			$data[ $key ] = new stdClass();
+		}
+	}
+
 	// Re-encode rather than echoing raw input, so only valid JSON goes back.
 	// Unescaped slashes and Unicode keep it the size capture.js wrote: PHP's
 	// default "\/" escaping inflates every URL in the cookie.

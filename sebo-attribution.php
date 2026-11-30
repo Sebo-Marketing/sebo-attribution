@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Sebo Attribution
  * Description:       Records where each lead came from (channel, UTM tags, GCLID and other ad click IDs, landing page) and saves it with every Gravity Forms entry.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Plugin URI:        https://github.com/Sebo-Marketing/sebo-attribution
  * Requires at least: 6.4
  * Requires PHP:      8.1
@@ -44,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const SEBO_ATTR_VERSION = '1.1.0';
+const SEBO_ATTR_VERSION = '1.1.1';
 const SEBO_ATTR_FILE    = __FILE__;
 const SEBO_ATTR_DIR     = __DIR__;
 

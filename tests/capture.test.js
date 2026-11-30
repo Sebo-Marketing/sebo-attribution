@@ -74,6 +74,19 @@ check('internal nav keeps data', r4.data.last.channel, 'Organic Search');
 jar = load('https://site.test/', '').jar;
 r2 = load('https://site.test/?utm_source=google&utm_medium=cpc', '', jar);
 check('direct then ad: last = Paid Search, first = Direct', [r2.data.first.channel, r2.data.last.channel], ['Direct','Paid Search']);
+// 1.1.0's refresh endpoint re-encoded an empty "ids" as "[]"; a GCLID set on
+// that array was dropped by JSON.stringify. Cookies like this are still out there.
+const legacy = 'sebo_attr=' + encodeURIComponent(JSON.stringify({ v: 1, ids: [], first: load('https://site.test/', '').data.first, last: load('https://site.test/', '').data.last }));
+r = load('https://site.test/?gclid=test', '', legacy);
+check('legacy "ids":[] cookie then gclid -> gclid stored', r.data.ids.gclid && r.data.ids.gclid.v, 'test');
+check('legacy "ids":[] cookie -> ids is an object', Array.isArray(r.data.ids), false);
+check('legacy cookie keeps first touch', r.data.first.channel, 'Direct');
+r = load('https://site.test/?gbraid=b1&msclkid=m1', '', 'sebo_attr=' + encodeURIComponent('{"v":1,"ids":[]}'));
+check('legacy "ids":[] -> gbraid and msclkid stored', [(r.data.ids.gbraid || {}).v, (r.data.ids.msclkid || {}).v], ['b1', 'm1']);
+r = load('https://site.test/?gclid=g2', '', 'sebo_attr=' + encodeURIComponent('{"v":1,"ids":{},"first":[],"last":[]}'));
+check('empty first/last ([]) are replaced by a real touch', [r.data.first.channel, r.data.last.channel], ['Paid Search', 'Paid Search']);
+r = load('https://site.test/?gclid=g3', '', 'sebo_attr=' + encodeURIComponent('[]'));
+check('cookie that is a bare array -> treated as empty', (r.data.ids.gclid || {}).v, 'g3');
 r = load('https://site.test/?gclid=abc', '', '', { requireConsent: true });
 check('consent required, none given -> nothing written', r.data, null);
 r = load('https://site.test/?utm_source=x&utm_campaign=' + 'a'.repeat(1000), '');
